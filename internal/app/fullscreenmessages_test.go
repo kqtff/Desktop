@@ -73,7 +73,7 @@ func TestTheFullScreenHasControlsInEveryMode(t *testing.T) {
 	for _, mode := range []struct {
 		name, theme string
 		lyrics      bool
-	}{{"music art", "", false}, {"messages", "messages", true}} {
+	}{{"music art", "", false}, {"messages", "messages", true}, {"code", "code", true}} {
 		a := floatingTestApp(t)
 		a.fullScreen.open, a.fullScreen.lyricsMode = true, mode.lyrics
 		a.settings.FullScreenLyricsTheme = mode.theme

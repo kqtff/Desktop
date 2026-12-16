@@ -41,6 +41,8 @@ type fullScreenState struct {
 	// seekDrawn is whether the Classic seek bar was drawn this frame: one
 	// gone from sight ends its drag, seeking nowhere.
 	seekDrawn bool
+	// code is the Code theme's rows of the song, made once for its lyrics.
+	code *codeCache
 }
 
 // loadFullScreenLyrics keeps the full-screen lyrics view on the track that
@@ -123,6 +125,8 @@ func (a *app) fullScreenView(c *ui.Context) {
 		return
 	}
 
+	// The Code theme's lyrics are code in a dark editor lit blue and red.
+	coded := a.fullScreen.lyricsMode && a.settings.FullScreenLyricsTheme == "code"
 	// The split Classic lyrics' background is their artwork, blurred.
 	fw, fh := c.Size()
 	classic := a.fullScreenSplits(fw)
@@ -132,7 +136,11 @@ func (a *app) fullScreenView(c *ui.Context) {
 		if r.W <= 0 || r.H <= 0 {
 			return
 		}
-		if classic {
+		switch {
+		case classic:
+			return
+		case coded: // still: drawn again only as the page changes
+			drawCodeBackdrop(p, r)
 			return
 		}
 		p.AnimationFrameRate(30)
@@ -357,6 +365,11 @@ func (a *app) fullScreenLyrics(c *ui.Context) {
 	}
 	if len(l.synced) > 0 && a.settings.FullScreenLyricsTheme == "fisheye" {
 		a.fisheyeLyrics(c)
+		return
+	}
+	if len(l.synced) > 0 && a.settings.FullScreenLyricsTheme == "code" {
+		w, _ := c.Size()
+		a.codeLyrics(c, min(max(w*0.025, 22), 42))
 		return
 	}
 	// Classic: the song and its controls on the left, the lyrics on the
