@@ -19,7 +19,7 @@ const versePause = 7 * time.Second
 
 // The full screen's lyrics themes: the scrolling list of every line
 // (Classic), or a theme that draws the line being sung.
-var fullScreenThemes = []floatOption{{"", "Classic"}, {"messages", "Messages"}}
+var fullScreenThemes = []floatOption{{"", "Classic"}, {"messages", "Messages"}, {"fisheye", "Fisheye"}}
 
 // fullScreenThemePicker is the menu of lyrics themes in the full screen's
 // top bar, beside the choice of music art or lyrics.

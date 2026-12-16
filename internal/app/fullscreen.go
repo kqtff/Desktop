@@ -23,6 +23,8 @@ type fullScreenState struct {
 	artColorOK   bool
 	// themeMenu is whether the menu of lyrics themes is open.
 	themeMenu bool
+	// fish is the song's page for the Fisheye theme.
+	fish *fishPage
 	// split is whether the Classic lyrics show beside the song, its controls
 	// with it, rather than at the bottom.
 	split bool
@@ -351,6 +353,10 @@ func (a *app) fullScreenLyrics(c *ui.Context) {
 	}
 	if len(l.synced) > 0 && a.settings.FullScreenLyricsTheme == "messages" {
 		a.messagesLyrics(c)
+		return
+	}
+	if len(l.synced) > 0 && a.settings.FullScreenLyricsTheme == "fisheye" {
+		a.fisheyeLyrics(c)
 		return
 	}
 	// Classic: the song and its controls on the left, the lyrics on the
