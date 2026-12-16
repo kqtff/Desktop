@@ -21,8 +21,10 @@ type fullScreenState struct {
 	artColor     ui.Color
 	artColorFor  string
 	artColorOK   bool
-	// themeMenu is whether the menu of lyrics themes is open.
+	// themeMenu is whether the menu of lyrics themes is open; sky is the
+	// playing song's constellations.
 	themeMenu bool
+	sky       *starSky
 	// fish is the song's page for the Fisheye theme.
 	fish *fishPage
 	// split is whether the Classic lyrics show beside the song, its controls
@@ -125,13 +127,15 @@ func (a *app) fullScreenView(c *ui.Context) {
 		return
 	}
 
-	// The Code theme's lyrics are code in a dark editor lit blue and red.
+	// The Constellation theme's lyrics are stars in a night sky.
+	starry := a.fullScreen.lyricsMode && a.settings.FullScreenLyricsTheme == "constellation"
+	// The Code theme's, code in a dark editor lit blue and red.
 	coded := a.fullScreen.lyricsMode && a.settings.FullScreenLyricsTheme == "code"
 	// The split Classic lyrics' background is their artwork, blurred.
 	fw, fh := c.Size()
 	classic := a.fullScreenSplits(fw)
 	root := ui.Column(c.Key("fullscreen-player")).Absolute().Fill().
-		Background(ui.RGB(10, 10, 14)).Label("Full screen player")
+		Background(pick(starry, ui.RGB(3, 3, 6), ui.RGB(10, 10, 14))).Label("Full screen player")
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
 		if r.W <= 0 || r.H <= 0 {
 			return
@@ -144,6 +148,10 @@ func (a *app) fullScreenView(c *ui.Context) {
 			return
 		}
 		p.AnimationFrameRate(30)
+		if starry {
+			drawNightSky(p, r, sc.Primary)
+			return
+		}
 		t := float64(p.Now().UnixNano()) / 1e9
 		p.FillRadialGradient(r, ui.RadialGradient{
 			Center: ui.Point{
@@ -357,6 +365,10 @@ func (a *app) fullScreenLyrics(c *ui.Context) {
 		ui.Column(c).Grow(1).Center().Children(func() {
 			m3.LoadingIndicatorIn(c, 40, white).Label("Loading lyrics")
 		})
+		return
+	}
+	if len(l.synced) > 0 && a.settings.FullScreenLyricsTheme == "constellation" {
+		a.constellationLyrics(c)
 		return
 	}
 	if len(l.synced) > 0 && a.settings.FullScreenLyricsTheme == "messages" {
